@@ -1,0 +1,112 @@
+/* 18+ tab (#category-tabs > .tab.tab-adult). main.ts adds it when "Include 18+ Content" turns on and removes it once the
+   exit animation has played. It borrows every look from .tab; these rules only add the enter / exit motion.
+   --tab-adult-gap is set from JS to the tab bar's column gap, so the tab's slot collapses to nothing rather than
+   leaving a gap behind. Properties left out of `to` (enter) / `from` (exit) use the tab's normal computed values. */
+.tab-adult {
+  white-space: nowrap;
+}
+
+.tab-adult.is-entering,
+.tab-adult.is-leaving {
+  overflow: hidden;
+}
+
+/* Only the exit blocks the pointer. The entering tab must stay clickable: main.ts removes `is-entering` after the
+   animation, but nothing here may depend on that cleanup for the tab to work. */
+.tab-adult.is-leaving {
+  pointer-events: none;
+}
+
+.tab-adult.is-entering {
+  animation: tab-adult-in 250ms ease-out backwards;
+}
+
+.tab-adult.is-leaving {
+  animation: tab-adult-out 220ms ease-in forwards;
+}
+
+@keyframes tab-adult-in {
+  from {
+    opacity: 0;
+    transform: translateX(-8px) scale(0.9);
+    max-width: 0;
+    padding-inline: 0;
+    border-inline-width: 0;
+    margin-inline-start: calc(-1 * var(--tab-adult-gap, 0px));
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    max-width: 8em;
+  }
+}
+
+@keyframes tab-adult-out {
+  from {
+    opacity: 1;
+    transform: none;
+    max-width: 8em;
+  }
+  to {
+    opacity: 0;
+    transform: translateX(-8px) scale(0.9);
+    max-width: 0;
+    padding-inline: 0;
+    border-inline-width: 0;
+    margin-inline-start: calc(-1 * var(--tab-adult-gap, 0px));
+  }
+}
+
+/* Near-instant rather than `none`, so the tab still ends up in its final state. */
+@media (prefers-reduced-motion: reduce) {
+  .tab-adult.is-entering,
+  .tab-adult.is-leaving {
+    animation-duration: 0.01ms;
+  }
+}
+
+/* ---- 18+ entrance (main.ts playAdultIntro): pink border glow + artwork, 4.5s, never blocks clicks ---- */
+/* The page scrollbar is drawn over fixed overlays and would cut off the right border, so hide it during the intro. */
+html:has(.adult-intro) {
+  scrollbar-width: none;
+}
+
+.adult-intro {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  pointer-events: none;
+  display: grid;
+  place-items: center;
+  border: 2px solid rgba(244, 114, 182, 0.85);
+  box-shadow: inset 0 0 60px rgba(244, 114, 182, 0.5), inset 0 0 16px rgba(244, 114, 182, 0.7);
+  animation: adult-intro-fade 4.5s ease-in-out both;
+}
+
+.adult-intro-art {
+  max-width: 70vw;
+  max-height: 70vh;
+  object-fit: contain;
+  filter: drop-shadow(0 0 28px rgba(244, 114, 182, 0.65));
+  /* Soft lower edge, so the figure melts into the screen instead of ending in a hard cut. */
+  -webkit-mask-image: linear-gradient(to bottom, #000 78%, transparent);
+  mask-image: linear-gradient(to bottom, #000 78%, transparent);
+  animation: adult-intro-rise 4.5s ease-out both;
+}
+
+@keyframes adult-intro-fade {
+  0%, 100% { opacity: 0; }
+  18%, 78% { opacity: 1; }
+}
+
+@keyframes adult-intro-rise {
+  from { transform: scale(0.85); }
+  25%, to { transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .adult-intro,
+  .adult-intro-art {
+    animation: none;
+  }
+}
